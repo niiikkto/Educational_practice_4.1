@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Зона самостоятельной работы</title>
+<style>
+:root{
+ --ink:#19242c;--sub:#57636b;--muted:#75828a;--line:#e4e9e9;--paper:#fff;--bg:#edf1f0;
+ --green:#237b52;--free-bg:#e9f7ef;--free-line:#a9dfbf;--occupied-bg:#edf0f2;--occupied:#59636c;--occupied-line:#d8dfe3;
+ --checking-bg:#fff4d6;--checking:#805b09;--checking-line:#ebcd77;--brand:#1d6b49;--radius:14px;
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;color:var(--ink);background:var(--bg);font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100dvh;display:flex;justify-content:center;align-items:flex-start;}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #347aab;outline-offset:3px}
+.app{width:100%;max-width:390px;min-height:844px;min-height:max(844px,100dvh);background:var(--paper);box-shadow:0 12px 50px #233a3020;}
+.screen{display:none;min-height:844px;min-height:max(844px,100dvh);flex-direction:column;padding:24px 20px 24px;gap:0}
+.screen.active{display:flex}
+h1,h2,p{margin:0}
+h1{font-size:27px;font-weight:745;letter-spacing:-.7px;line-height:1.16}
+h2{font-size:19px;line-height:1.3}
+p{line-height:1.55}
+.header{margin-bottom:20px;}
+.help{border:0;background:none;color:var(--brand);display:inline-flex;align-items:center;gap:7px;padding:8px 0 0;font-size:14px;font-weight:650;}
+.question{border:1.5px solid currentColor;border-radius:50%;width:18px;height:18px;display:grid;place-items:center;font-size:12px;line-height:1}
+.freshness{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#f1f8f3;border:1px solid #cfe7d8;border-radius:12px;padding:13px 12px;width:100%;text-align:left;color:#285d42;font-size:14px;font-weight:650;margin-bottom:23px}
+.fresh-main{display:flex;align-items:center;gap:9px}
+.dot{width:10px;height:10px;border-radius:50%;background:#32a068;flex-shrink:0;box-shadow:0 0 0 3px #d5efdf}
+.chevron{font-size:19px;line-height:1;color:#547a67}
+.zone{margin-bottom:21px}
+.zone-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;gap:6px}
+.zone-header h2{font-size:13px;letter-spacing:1.15px;font-weight:760;color:#49595a}
+.zone-header span{font-size:13px;color:var(--sub)}
+.place-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.place-card{border:1.5px solid var(--status-line);background:var(--status-bg);border-radius:12px;color:var(--status-ink);padding:10px 9px 9px;min-height:83px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;transition:transform .12s,background .18s}
+.place-card:active{transform:scale(.97)}
+.free{--status-bg:var(--free-bg);--status-ink:var(--green);--status-line:var(--free-line)}
+.occupied{--status-bg:var(--occupied-bg);--status-ink:var(--occupied);--status-line:var(--occupied-line)}
+.checking{--status-bg:var(--checking-bg);--status-ink:var(--checking);--status-line:var(--checking-line)}
+.place-card .top{display:flex;align-items:center;justify-content:space-between;gap:3px}
+.place-no{font-size:25px;font-weight:760;line-height:1.1;letter-spacing:-.8px}
+.socket{font-size:17px;font-weight:800;line-height:1;display:grid;place-items:center;width:25px;height:25px;color:inherit;border:1px solid var(--status-line);border-radius:8px;background:#ffffff75}
+.place-status{font-size:13px;font-weight:650;line-height:1.15;white-space:nowrap;letter-spacing:-.25px}
+.legend{border-top:1px solid var(--line);margin-top:auto;padding-top:16px}
+.legend h2{font-size:14px;margin-bottom:13px}
+.legend-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+.legend-item{font-size:14px;display:flex;gap:8px;align-items:center;color:#3e4d54}
+.legend-swatch{display:grid;place-items:center;width:19px;height:19px;border-radius:5px;border:1.5px solid var(--status-line);background:var(--status-bg);flex-shrink:0;color:var(--status-ink)}
+.legend-swatch.electric{border-color:var(--line);background:#fff;font-size:15px;color:#425a4d;font-weight:800}
+.caption{font-size:13px;color:var(--sub);margin-top:16px}
+.back-link{display:inline-flex;align-items:center;align-self:flex-start;border:0;padding:0 0 16px;background:none;color:var(--brand);font-weight:650;font-size:15px}
+.page-title{margin-bottom:22px}
+.detail-status{display:flex;align-items:center;gap:14px;background:var(--status-bg);border:1px solid var(--status-line);border-radius:var(--radius);padding:18px;margin:0 0 27px;color:var(--status-ink)}
+.detail-icon{width:52px;height:52px;display:grid;place-items:center;border:1.5px solid var(--status-line);border-radius:12px;font-size:25px;font-weight:750;background:#ffffff7d;flex-shrink:0}
+.detail-status strong{display:block;font-size:19px;line-height:1.2}
+.detail-status small{display:block;font-size:13px;line-height:1.45;margin-top:6px;color:var(--status-ink)}
+.features{margin-bottom:28px}
+.features h2,.report h2{margin-bottom:12px}
+.feature-list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+.feature{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:54px;border-bottom:1px solid var(--line);font-size:16px}
+.feature:last-child{border-bottom:0}
+.feature-icon{width:29px;height:29px;border-radius:8px;background:#f0f3f1;color:#405b4d;font-size:20px;line-height:1;display:grid;place-items:center;flex-shrink:0}
+.btn{display:flex;align-items:center;justify-content:center;text-align:center;width:100%;border:1.5px solid transparent;border-radius:12px;font-weight:680;min-height:53px;padding:12px 13px;font-size:15px;line-height:1.3}
+.btn-primary{background:var(--brand);color:white}
+.btn-primary:hover{background:#195b3d}
+.btn-outline{border-color:#b9c9bf;background:white;color:#25583f}
+.btn-outline:hover{background:#f4f8f5}
+.btn-neutral{background:#f1f4f3;color:var(--ink);border-color:#e4e9e6}
+.action-stack{display:grid;gap:10px}
+.report-note{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
+.bottom-actions{margin-top:auto;padding-top:24px}
+.confirm-screen{justify-content:center;gap:0;text-align:center}
+.confirm-screen .confirmation{margin:auto 0;display:flex;flex-direction:column;align-items:center;padding-top:38px;}
+.confirm-icon{width:76px;height:76px;border-radius:24px;background:#e8f4ec;color:var(--green);display:grid;place-items:center;margin-bottom:22px;position:relative}
+.confirm-icon::before{content:"";width:20px;height:34px;border:solid var(--green);border-width:0 4px 4px 0;transform:rotate(43deg);margin-top:-6px;}
+.confirmation h1{font-size:29px;margin-bottom:12px}
+.confirmation p{color:var(--sub);font-size:16px}
+.preview-status{display:flex;align-items:center;gap:10px;justify-content:center;margin-top:24px;border:1px solid var(--checking-line);background:var(--checking-bg);color:var(--checking);border-radius:12px;padding:14px 18px;font-size:15px;font-weight:650;width:100%}
+.preview-status .legend-swatch{background:#f3c858}
+.cancel{background:none;border:0;color:var(--sub);text-decoration:underline;font-weight:600;min-height:47px;font-size:15px;width:100%}
+.info-section{border-bottom:1px solid var(--line);padding:19px 0}
+.info-section:first-of-type{padding-top:0}
+.info-section h2{font-size:19px;margin-bottom:8px}
+.info-section p{color:#4d5b62;font-size:15px}
+.status-rules{display:grid;gap:12px;margin:14px 0 0}
+.rule{display:flex;gap:10px;align-items:flex-start}
+.rule .legend-swatch{margin-top:3px}
+.rule p{line-height:1.42}
+.rule strong{color:var(--ink)}
+.info-privacy{border-bottom:0}
+@media(min-width:500px){
+ body{padding:24px 0}
+ .app{border-radius:24px;overflow:hidden;min-height:844px}
+ .screen{min-height:844px}
+}
+@media(max-width:359px){.screen{padding:20px 14px}.place-card{padding:9px 6px}.place-status{font-size:11.5px}.place-grid{gap:7px}.zone-header{gap:4px}h1{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+<section class="screen active" id="map" aria-labelledby="map-title">
+ <header class="header">
+  <h1 id="map-title" tabindex="-1">Зона самостоятельной<br>работы</h1>
+  <button class="help" type="button" data-go="info"><span class="question" aria-hidden="true">?</span> как это работает</button>
+ </header>
+ <button class="freshness" type="button" data-go="info">
+  <span class="fresh-main"><span class="dot" aria-hidden="true"></span>Данные обновлены 7 мин назад</span>
+ </button>
+ <section class="zone" aria-label="Тихая зона">
+  <div class="zone-header"><h2>ТИХАЯ ЗОНА</h2><span id="quiet-count"></span></div>
+  <div class="place-grid" id="quiet-places"></div>
+ </section>
+ <section class="zone" aria-label="Основной зал">
+  <div class="zone-header"><h2>ОСНОВНОЙ ЗАЛ</h2><span id="main-count"></span></div>
+  <div class="place-grid" id="main-places"></div>
+  <p class="caption">Показано 12 мест · всего 24 места</p>
+ </section>
+ <aside class="legend" aria-label="Обозначения">
+  <h2>Обозначения</h2>
+  <div class="legend-grid">
+   <div class="legend-item"><span class="legend-swatch free" aria-hidden="true"></span>Свободно</div>
+   <div class="legend-item"><span class="legend-swatch occupied" aria-hidden="true"></span>Занято</div>
+   <div class="legend-item"><span class="legend-swatch checking" aria-hidden="true"></span>Проверяется</div>
+   <div class="legend-item"><span class="legend-swatch electric" aria-hidden="true">ϟ</span>Есть розетка</div>
+  </div>
+ </aside>
+</section>
+<section class="screen" id="detail" aria-labelledby="detail-title" hidden>
+ <h1 id="detail-title" class="page-title" tabindex="-1">Место 12</h1>
+ <div id="detail-status"></div>
+ <section class="features">
+  <h2>Характеристики</h2>
+  <div class="feature-list" id="detail-features"></div>
+ </section>
+ <section class="report">
+  <h2>Статус изменился?</h2>
+  <div class="action-stack">
+   <button class="btn btn-primary" type="button" data-report="occupied">Сообщить: место занято</button>
+   <button class="btn btn-outline" type="button" data-report="free">Сообщить: место свободно</button>
+  </div>
+  <p class="report-note">Анонимно, без входа</p>
+ </section>
+ <div class="bottom-actions"><button class="btn btn-neutral" type="button" data-go="map">Назад к карте</button></div>
+</section>
+<section class="screen confirm-screen" id="confirm" aria-labelledby="confirm-title" hidden>
+ <div class="confirmation">
+  <div class="confirm-icon" aria-hidden="true"></div>
+  <h1 id="confirm-title" tabindex="-1">Сообщение отправлено</h1>
+  <p id="confirmation-text">После подтверждения место получит статус «проверяется». Сотрудник уточнит информацию о занятости.</p>
+  <div class="preview-status"><span class="legend-swatch checking" aria-hidden="true"></span><span id="preview-status-text">Место 12 · Проверяется</span></div>
+ </div>
+ <div class="bottom-actions">
+  <button id="confirm-report" class="btn btn-primary" type="button">Подтвердить и вернуться к карте</button>
+  <button id="cancel-report" class="cancel" type="button">Отменить</button>
+ </div>
+</section>
+<section class="screen" id="info" aria-labelledby="info-title" hidden>
+ <h1 id="info-title" class="page-title" tabindex="-1">Как обновляются<br>данные</h1>
+ <section class="info-section">
+  <h2>Свежесть данных</h2>
+  <p>Время рядом с зелёным индикатором показывает, когда данные проверялись в последний раз. Чем больше прошло времени, тем выше вероятность, что занятость уже изменилась.</p>
+ </section>
+ <section class="info-section">
+  <h2>Что означают статусы</h2>
+  <div class="status-rules">
+   <div class="rule"><span class="legend-swatch free" aria-hidden="true"></span><p><strong>Свободно</strong><br>По последней проверке место доступно.</p></div>
+   <div class="rule"><span class="legend-swatch occupied" aria-hidden="true"></span><p><strong>Занято</strong><br>По последней проверке место используется.</p></div>
+   <div class="rule"><span class="legend-swatch checking" aria-hidden="true"></span><p><strong>Проверяется</strong><br>Поступило сообщение об изменении. Статус уточняется, поэтому место пока не считается свободным.</p></div>
+  </div>
+ </section>
+ <section class="info-section info-privacy">
+  <h2>Анонимные сообщения</h2>
+  <p>Если статус места изменился, сообщите об этом в его карточке. Вход и регистрация не нужны. Имя и личные данные не запрашиваются.</p>
+ </section>
+ <div class="bottom-actions"><button class="btn btn-primary" type="button" data-go="map">Вернуться к карте</button></div>
+</section>
+</main>
+<script>
+'use strict';
+const statusLabels={free:'Свободно',occupied:'Занято',checking:'Проверяется'};
+const places=[
+ {id:1,status:'free'},{id:2,status:'occupied'},{id:3,status:'free',hasSocket:true},
+ {id:4,status:'free',hasSocket:true},{id:5,status:'checking'},{id:6,status:'free'},
+ {id:7,status:'occupied'},{id:8,status:'free',hasSocket:true},{id:9,status:'free'},
+ {id:10,status:'occupied'},{id:11,status:'occupied'},{id:12,status:'free',hasSocket:true,byWindow:true}
+].map(p=>({hasSocket:false,byWindow:false,verification:'7 мин назад',...p}));
+let selectedId=12, pending=null, currentScreen='map';
+const $=id=>document.getElementById(id);
+function PlaceCard({id,status,hasSocket}){
+ const button=document.createElement('button');
+ button.type='button';
+ button.className='place-card '+status;
+ button.dataset.placeId=String(id);
+ button.setAttribute('aria-label','Место '+id+', '+statusLabels[status]+(hasSocket?', есть розетка':''));
+ button.innerHTML='<span class="top"><span class="place-no">'+id+'</span>'+(hasSocket?'<span class="socket" aria-hidden="true">ϟ</span>':'')+'</span><span class="place-status">'+statusLabels[status]+'</span>';
+ button.addEventListener('click',()=>openDetail(id));
+ return button;
+}
+function renderMap(){
+ for(const [grid,count,list] of [['quiet-places','quiet-count',places.slice(0,6)],['main-places','main-count',places.slice(6)]]){
+  $(grid).replaceChildren(...list.map(PlaceCard));
+  $(count).textContent=list.filter(p=>p.status==='free').length+' из '+list.length+' свободно';
+ }
+}
+function go(name,focus=true){
+ for(const el of document.querySelectorAll('.screen')){
+  const active=el.id===name;
+  el.classList.toggle('active',active);
+  el.hidden=!active;
+ }
+ currentScreen=name;
+ if(name==='map')renderMap();
+ window.scrollTo(0,0);
+ if(focus) $(name+'-title').focus({preventScroll:true});
+}
+function openDetail(id){
+ selectedId=id;
+ const p=places.find(x=>x.id===id);
+ $('detail-title').textContent='Место '+id;
+ $('detail-status').innerHTML='<div class="detail-status '+p.status+'"><div class="detail-icon" aria-hidden="true">'+id+'</div><div><strong>'+statusLabels[p.status]+'</strong><small>Проверено '+p.verification+(p.reported?'<br>Сообщение получено только что':'')+'</small></div></div>';
+ const features=[];
+ if(p.hasSocket)features.push(['ϟ','Розетка']);
+ if(p.byWindow)features.push(['▤','У окна']);
+ features.push(['▦',id<=6?'Тихая зона':'Основной зал']);
+ $('detail-features').replaceChildren(...features.map(([icon,label])=>{
+  const el=document.createElement('div');el.className='feature';
+  el.innerHTML='<span class="feature-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span>';return el;
+ }));
+ go('detail');
+}
+function report(status){
+ pending={id:selectedId,status};
+ $('confirmation-text').textContent='Вы сообщили, что место '+selectedId+' '+(status==='occupied'?'занято':'свободно')+'. После подтверждения оно получит статус «проверяется». Сотрудник уточнит информацию.';
+ $('preview-status-text').textContent='Место '+selectedId+' · Проверяется';
+ go('confirm');
+}
+document.querySelectorAll('[data-go]').forEach(button=>button.addEventListener('click',()=>go(button.dataset.go)));
+document.querySelectorAll('[data-report]').forEach(button=>button.addEventListener('click',()=>report(button.dataset.report)));
+$('confirm-report').addEventListener('click',()=>{
+ if(!pending)return;
+ const p=places.find(place=>place.id===pending.id);
+ p.status='checking';p.reported=true;
+ pending=null;go('map');
+});
+$('cancel-report').addEventListener('click',()=>{pending=null;openDetail(selectedId);});
+renderMap();go('map',false);
+</script>
+</body>
+</html>
